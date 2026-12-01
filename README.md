@@ -4,6 +4,6 @@ With Java i did happen to use the Apache Server and he closed everything even th
 As i am fond of C# and only use this anymore i dearly needed that for C#.  
 
 
-**Update 01.12.26 (version 1.1.0):** target framework is now `net10.0-windows`, the program shows its version at the start, and `Window_Closing` is connected only once (in the XAML).
+**Update 01.12.26 (version 1.1.1):** target framework is now `net10.0-windows`, the program shows its version and the one of the class `App` at the start, and `Window_Closing` is connected only once (in the XAML).
 
 Make it to a project template under 'Project -> export template'. There you take the whole project and add a few words for your convenience. Visual Studio will add it to your local templates and you can start to use it.

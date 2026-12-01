@@ -31,7 +31,7 @@ namespace EmptyWPFwithScroll
         /// created on: 22.01.24
         /// last edit: 01.12.26
         /// </summary>
-        Version version = new Version( "1.1.0" );
+        Version version = new Version( "1.1.1" );
         /// <summary>
         /// standard constructor
         /// </summary>
@@ -40,7 +40,7 @@ namespace EmptyWPFwithScroll
             InitializeComponent();
 
             Display( "Init ... ok" );
-            Display( $"EmptyWPFwithScroll {version}" );
+            Display( $"EmptyWPFwithScroll {version}, App {App.version}" );
 
         }   // end: public MainWindow
 
