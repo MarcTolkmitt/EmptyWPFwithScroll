@@ -29,15 +29,16 @@ namespace EmptyWPFwithScroll
     {
         /// <summary>
         /// created on: 22.01.24
-        /// last edit: 15.10.24
+        /// last edit: 09.07.25
         /// </summary>
-        Version version = new Version( "1.0.3" );
+        Version version = new Version( "1.0.4" );
         /// <summary>
         /// standard constructor
         /// </summary>
         public MainWindow( )
         {
             InitializeComponent();
+            Closing += Window_Closing;
 
             Display( "Init ... ok" );
 
@@ -111,6 +112,9 @@ namespace EmptyWPFwithScroll
             Display( obj.ToString() );
 
         }   // end: Display
+
+        // --------------------------------------   
+
 
     }   // end: class MainWindow
 
