@@ -31,16 +31,17 @@ namespace EmptyWPFwithScroll
         /// created on: 22.01.24
         /// last edit: 01.12.26
         /// </summary>
-        Version version = new Version( "1.1.1" );
+        Version version = new Version( "1.1.2" );
         /// <summary>
         /// standard constructor
         /// </summary>
         public MainWindow( )
         {
             InitializeComponent();
+            Height = Math.Min( Height, SystemParameters.WorkArea.Height );
 
             Display( "Init ... ok" );
-            Display( $"EmptyWPFwithScroll {version}, App {App.version}" );
+            Display( $"{GetType( ).Assembly.GetName( ).Name} {version}, App {App.version}" );
 
         }   // end: public MainWindow
 
@@ -82,7 +83,7 @@ namespace EmptyWPFwithScroll
 
             foreach ( double[] dat in data )
             {
-                text += $" [ {string.Join( ", ", dat )} ] ";
+                text += $" [ {string.Join( "; ", dat )} ] ";
                 if ( textWrap )
                     text += "\n";
 
@@ -98,6 +99,11 @@ namespace EmptyWPFwithScroll
         /// <param name="text">input string</param>
         public void Display( string? text )
         {
+            if ( !Dispatcher.CheckAccess( ) )
+            {   // called from a worker thread
+                Dispatcher.BeginInvoke( ( ) => Display( text ) );
+                return;
+            }   // end: called from a worker thread
             if ( !string.IsNullOrEmpty( text ) )
                 textBlock.Text += text + "\n";
             textScroll.ScrollToBottom();
