@@ -29,18 +29,18 @@ namespace EmptyWPFwithScroll
     {
         /// <summary>
         /// created on: 22.01.24
-        /// last edit: 09.07.25
+        /// last edit: 01.12.26
         /// </summary>
-        Version version = new Version( "1.0.4" );
+        Version version = new Version( "1.1.0" );
         /// <summary>
         /// standard constructor
         /// </summary>
         public MainWindow( )
         {
             InitializeComponent();
-            Closing += Window_Closing;
 
             Display( "Init ... ok" );
+            Display( $"EmptyWPFwithScroll {version}" );
 
         }   // end: public MainWindow
 
@@ -74,6 +74,7 @@ namespace EmptyWPFwithScroll
         /// helper function, writing array data into a string
         /// </summary>
         /// <param name="data">2d ragged array </param>
+        /// <param name="textWrap">true: one line per row</param>
         /// <returns>the data as string</returns>
         public string ArrayToString( double[][] data, bool textWrap = false )
         {
@@ -106,7 +107,7 @@ namespace EmptyWPFwithScroll
         /// <summary>
         /// helper function to write the text into the main window
         /// </summary>
-        /// <param name="text">any-object-variant</param>
+        /// <param name="obj">any-object-variant</param>
         private void Display( int obj )
         {
             Display( obj.ToString() );
