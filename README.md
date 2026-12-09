@@ -11,6 +11,7 @@ Make it to a project template under 'Project -> export template'. There you take
 - **`Display( text )`** appends a line and scrolls to the end. It may be called from a worker thread: the line is then written by the user interface a little later. An empty text or null writes no line.
 - **`ArrayToString( data, textWrap )`** turns a ragged array into text, the values are separated by `; ` because a comma is already the decimal sign in some languages. 'textWrap: true' gives one line per row.
 - **Versions:** 'MainWindow' 1.1.3 and 'App' 0.1, both shown at the start. The program name in this line comes from the assembly, so a copy shows its own name.
+- **Manifest ( Update 09.12.26, version 1.2.0 ):** `app.manifest` is embedded into the program. It names Windows 10 and 11 as supported and says the program scales itself per monitor ( `PerMonitorV2` ); WPF does the scaling. Without it the App Certification Kit of the Windows SDK warns: no compatibility manifest ( test 64 ), not DPI aware ( test 65 ), and for a package no `PerMonitorV2` ( test 92 ).
 - **Requirements:** .NET 10 ( `net10.0-windows` ), no packages.
 - **License:** Apache 2.0, file `LICENSE`.
 
@@ -36,3 +37,5 @@ A small console program, kept outside of this repository, loads the built progra
 Version 1.1.3 changes only the license and the file headers; its run equals the one of 1.1.2 except for the times.
 
 Not tested: the export as a project template, several screens, a task bar at the top or at the left.
+
+**Update 09.12.26 ( version 1.2.0 ):** the program gets `app.manifest` ( project file: `<ApplicationManifest>` ). Measured on one computer ( Windows 11, .NET SDK 11.0.101 ): built before and after into empty folders, 0 warnings, 0 errors both times; the manifest ( `PerMonitorV2` and the id of Windows 10/11 ) is in the built program after the change and not before; the program starts, its window answers and it ends with exit code 0 when closed. Where the warnings came from: a run of the App Certification Kit on an installer made from version 1.1.3 ( tests 64 and 65 WARNING ), and on a package of another program, where writing `PerMonitorV2` into its manifest turned test 92 from WARNING to PASS. Not tested: a run of the kit with version 1.2.0, whether the window looks different on a scaled screen or when it is moved to a screen with another scaling, the export as a project template with the manifest.
