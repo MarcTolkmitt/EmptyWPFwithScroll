@@ -2,15 +2,16 @@
 
   <!--
      EmptyWPFwithScroll.csproj
-     Version:        1.2.0
+     Version:        1.2.1
      last edit:      09.12.26
      1.2.0: app.manifest embedded ( compatibility Windows 10 and 11, DPI per monitor ).
+     1.2.1: the manifest names the execution level again ( asInvoker ), which 1.2.0 lost.
   -->
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
-    <Version>1.2.0</Version>
+    <Version>1.2.1</Version>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
