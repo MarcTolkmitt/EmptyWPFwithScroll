@@ -18,6 +18,7 @@
 // Ignore Spelling: Fwith
 
 using System.Windows;
+using System.Windows.Controls;
 
 namespace EmptyWPFwithScroll
 {
@@ -28,9 +29,17 @@ namespace EmptyWPFwithScroll
     {
         /// <summary>
         /// created on: 22.01.24
-        /// last edit: 01.12.26
+        /// last edit: 14.12.26
         /// </summary>
-        Version version = new Version( "1.1.3" );
+        Version version = new Version( "1.2.0" );
+        /// <summary>
+        /// cancelled when the window closes: work in the background asks it and stops ( Update 14.12.26 )
+        /// </summary>
+        readonly CancellationTokenSource closing = new CancellationTokenSource( );
+        /// <summary>
+        /// for work in the background: it is cancelled when the window closes
+        /// </summary>
+        public CancellationToken ClosingToken => closing.Token;
         /// <summary>
         /// standard constructor
         /// </summary>
@@ -51,6 +60,7 @@ namespace EmptyWPFwithScroll
         /// <param name="e">send parameter from it</param>
         private void Window_Closing( object sender, System.ComponentModel.CancelEventArgs e )
         {
+            closing.Cancel( );
 
         }   // end: private void Window_Closing
 
@@ -66,7 +76,54 @@ namespace EmptyWPFwithScroll
 
         }   // end: MenuQuit_Click
 
+        /// <summary>
+        /// one place for all errors of an action: the error is shown, the program goes on.
+        /// While the action runs, the menus except 'File' are disabled, so a second click cannot start it twice.
+        /// Example: await Execute( ( ) => Task.Run( ( ) => Work( ClosingToken ) ) );
+        /// </summary>
+        /// <param name="action">the work of a menu item</param>
+        /// <param name="lockMenus">false: the menus stay usable</param>
+        public async Task Execute( Func<Task> action, bool lockMenus = true )
+        {
+            if ( lockMenus )
+                LockMenus( true );
+            try
+            {
+                await action( );
+            }
+            catch ( OperationCanceledException ) when ( closing.IsCancellationRequested )
+            {   // the window closes: nothing to show
+            }   // end: the window closes
+            catch ( Exception error )
+            {   // show it, the program goes on
+                Display( "Error: " + error.Message );
+            }   // end: show it, the program goes on
+            finally
+            {
+                if ( lockMenus )
+                    LockMenus( false );
+            }
 
+        }   // end: Execute
+
+        /// <summary>
+        /// how many actions keep the menus locked ( an action may start another one )
+        /// </summary>
+        int menuLocks = 0;
+
+        /// <summary>
+        /// disables or enables every menu of the menu bar except 'File' ( Quit stays usable );
+        /// the menus are free again only when the last action has ended
+        /// </summary>
+        /// <param name="locked">true: one more action locks, false: one action less</param>
+        private void LockMenus( bool locked )
+        {
+            menuLocks += locked ? 1 : -1;
+            foreach ( object item in mainMenu.Items )
+                if ( item is MenuItem menu && menu != menuFile )
+                    menu.IsEnabled = menuLocks == 0;
+
+        }   // end: LockMenus
 
         // ---------------------------------------------     helper functions
 

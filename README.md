@@ -10,9 +10,14 @@ Make it to a project template under 'Project -> export template'. There you take
 - **Window:** menu 'File -> Quit' and below it the output. The output fills the window, the menu follows its width, and at the start the window is not higher than the work area of the screen.
 - **`Display( text )`** appends a line and scrolls to the end. It may be called from a worker thread: the line is then written by the user interface a little later. An empty text or null writes no line.
 - **`ArrayToString( data, textWrap )`** turns a ragged array into text, the values are separated by `; ` because a comma is already the decimal sign in some languages. 'textWrap: true' gives one line per row.
-- **Versions:** 'MainWindow' 1.1.3 and 'App' 0.1, both shown at the start. The program name in this line comes from the assembly, so a copy shows its own name.
+- **Versions:** 'MainWindow' 1.1.3 and 'App' 0.1, both shown at the start. The program name in this line comes from the assembly, so a copy shows its own name. ( Update 14.12.26: 'MainWindow' is 1.2.0, the package 1.3.0. )
 - **Manifest ( Update 09.12.26, version 1.2.1 ):** `app.manifest` is embedded into the program. It names Windows 10 and 11 as supported, says the program scales itself per monitor ( `PerMonitorV2` ; WPF does the scaling ) and runs with the rights of the user who starts it ( `asInvoker` ). Without it the App Certification Kit of the Windows SDK warns: no compatibility manifest ( test 64 ), not DPI aware ( test 65 ), and for a package no `PerMonitorV2` ( test 92 ).
-- **Requirements:** .NET 10 ( `net10.0-windows` ), no packages.
+- **What the chapters of `Windows-Hello-Demo` brought ( Update 14.12.26, version 1.3.0 ):**
+  - The menu bar has a name for screen readers and test programs ( `AutomationProperties.Name="Main menu"` ); without it UI automation shows a nameless 'Menu' ( chapter 10, inspect ).
+  - **`Execute( action, lockMenus )`** is the one place for the errors of a menu item: the error is shown with `Display`, the program goes on. While the action runs, every menu except 'File' is disabled, so a second click cannot start it twice; 'File -> Quit' stays usable.
+  - **`ClosingToken`** is cancelled when the window closes. Work in the background asks it and stops; a cancellation after closing is not shown as an error.
+  - Every source file names its version in its head.
+- **Requirements:** .NET 11 ( `net11.0-windows` ; Update 14.12.26, before .NET 10 ), no packages.
 - **License:** Apache 2.0, file `LICENSE`.
 
 Known limits ( measured ): a long line is not wrapped, it is scrolled horizontally. `ArrayToString( null )` gives a 'NullReferenceException', a missing row an 'ArgumentNullException'.
@@ -48,3 +53,20 @@ Not tested: the export as a project template, several screens, a task bar at the
 The cause of 11, read in the two builds: without an own manifest the .NET SDK embeds one that names the execution level ( `asInvoker` ); an own manifest replaces it, and 1.2.0 did not name it. Version 1.2.1 names it again. The warning left is test 3 ( files `~DF….TMP` written into `C:\Windows\SystemTemp`, most likely by Windows Installer itself ). After each run the program, its folder and its entry in 'Installed apps' were gone.
 
 Not tested: whether the window looks different on a scaled screen or when it is moved to a screen with another scaling, the export as a project template with the manifest.
+
+**Update 14.12.26 ( version 1.3.0 ):** what the chapters of `Windows-Hello-Demo` brought for every program ( menu bar with a name, `Execute`, `ClosingToken`, .NET 11, version heads ). Built into an empty folder with warnings as errors: 0 warnings, 0 errors. The test program got fifteen checks more; it opens the window without activating it and checks that the window in front is the same before and after. Run on one computer ( Windows 11, .NET 11, German number format, work area 1536 x 816 ):
+
+|What it checks and why|1.3.0|
+|-|-|
+|the window does not take the focus from the user: a test must not disturb him|same window in front before and after|
+|the menu bar has a name: a screen reader can say what it is|'Main menu'|
+|`Execute` disables the other menus while it runs, 'File' stays usable, and frees them afterwards: no second start, but Quit works|yes, yes, yes|
+|an action starts another one with `Execute`: the menus stay locked until the outer one ends|locked after the inner one, free after the outer one|
+|`Execute` shows an error and frees the menus afterwards: the program goes on|'Error: Testfehler 1', yes|
+|counter check: with `lockMenus: false` the menus stay usable|yes|
+|counter check: a cancellation before closing is an error and is shown|'Error: Testfehler 2'|
+|`ClosingToken` is open before closing and cancelled after it, a cancellation then shows nothing|yes, yes, nothing shown|
+
+The values measured since 1.1.2 stay the same ( window 816 high, output 738 of 778, menu 1186 of 1186, `ArrayToString` `[ 1,5; 2,5 ]`, 4000 outputs 169 ms ). To be sure the checks can fail, two broken copies were built: one where the menus are not disabled, one where closing does not cancel the token. The test found each of them with exactly the one check that belongs to it.
+
+A third broken copy frees the menus at the end of every action, without counting: the test found it with the check of an action inside an action.

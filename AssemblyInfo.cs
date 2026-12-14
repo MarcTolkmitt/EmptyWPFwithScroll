@@ -1,3 +1,5 @@
+// file: AssemblyInfo.cs, version 0.1, created on: 22.01.24, last edit: 14.12.26
+
 using System.Windows;
 
 [assembly: ThemeInfo(
